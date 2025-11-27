@@ -129,7 +129,7 @@ class Zombie:
         return BehaviorTree.SUCCESS
 
     def have_more_ball(self):
-        pass
+        return BehaviorTree.SUCCESS if self.ball_count > common.boy.ball_count else BehaviorTree.FAIL
 
     def escape_from_boy(self):
         pass
