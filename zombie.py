@@ -68,6 +68,8 @@ class Zombie:
         self.font.draw(self.x - 10, self.y + 60, f'{self.ball_count}', (0, 0, 255))
         Zombie.marker_image.draw(self.tx + 25, self.ty - 25)
 
+        escape_dir_x, escape_dir_y = self.x + (self.x - common.boy.x), self.y + (self.y - common.boy.y)
+        draw_circle(escape_dir_x, escape_dir_y, int(PIXEL_PER_METER * 0.2), 255, 0, 255)
         draw_circle(self.x, self.y, int(PIXEL_PER_METER * 7), 255, 255, 0)
         draw_rectangle(*self.get_bb())
 
@@ -132,7 +134,12 @@ class Zombie:
         return BehaviorTree.SUCCESS if self.ball_count > common.boy.ball_count else BehaviorTree.FAIL
 
     def escape_from_boy(self):
-        pass
+        escape_dir_x, escape_dir_y = self.x + (self.x - common.boy.x), self.y + (self.y - common.boy.y)
+        self.move_little_to(escape_dir_x, escape_dir_y)
+        if self.distance_less_than(common.boy.x, common.boy.y, self.x, self.y, 7):
+            return BehaviorTree.RUNNING
+        else:
+            return BehaviorTree.SUCCESS
 
     def build_behavior_tree(self):
         chase_con = Condition("More Ball than Boy?", self.have_more_ball)
@@ -142,7 +149,7 @@ class Zombie:
         esc_act = Action("Escape", self.escape_from_boy)
         chase_or_escape_sel = Selector("Chase or Escape", chase_sq, esc_act)
 
-        dist_con = Condition("Distance between boys", self.distance_less_than, 7)
+        dist_con = Condition("Distance between boys", self.if_boy_nearby, 7)
         competition_sq = Sequence("Competition boy", dist_con, chase_or_escape_sel)
 
         get_patrol_location = Action("Get Patrol Location", self.get_patrol_location)
