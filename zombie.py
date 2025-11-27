@@ -128,21 +128,26 @@ class Zombie:
         self.ty = int(self.ty * 0.8)
         return BehaviorTree.SUCCESS
 
+    def have_more_ball(self):
+        pass
+
+    def escape_from_boy(self):
+        pass
+
     def build_behavior_tree(self):
-        a1 = Action("Set target location", self.set_target_location, 500, 50)
-        a2 = Action("Move to", self.move_to)
-        root = move_to_target_location = Sequence("Move to target location", a1, a2)
+        chase_con = Condition("More Ball than Boy?", self.have_more_ball)
+        chase_act = Action("Move to boy", self.move_to_boy)
+        chase_sq = Sequence("chase boy", chase_con, chase_act)
 
-        a3 = Action("Set random location", self.set_random_location)
-        root = wander = Sequence("Wander", a3, a2)
+        esc_act = Action("Escape", self.escape_from_boy)
+        chase_or_escape_sel = Selector("Chase or Escape", chase_sq, esc_act)
 
-        c1 = Condition("Is boy nearby?", self.if_boy_nearby, 7)
-        a4 = Action("Move to boy", self.move_to_boy)
-        root = chase_boy = Sequence("Chase boy", c1, a4)
+        dist_con = Condition("Distance between boys", self.distance_less_than, 7)
+        competition_sq = Sequence("Competition boy", dist_con, chase_or_escape_sel)
 
-        root = chase_or_wander = Selector("chase or wander", chase_boy, wander)
+        get_patrol_location = Action("Get Patrol Location", self.get_patrol_location)
+        move_to_location = Action("Move to location", self.move_to)
+        patrol_sq = Sequence("Patrol", get_patrol_location, move_to_location)
 
-        a5 = Action("Get Patrol Location", self.get_patrol_location)
-        root = patrol = Sequence("Patrol", a5, a2)
-
+        root = comp_or_patrol_sel = Selector("Competition or Patrol", competition_sq, patrol_sq)
         self.bt = BehaviorTree(root)
